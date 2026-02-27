@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberSec Practice Exam</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #06090d;
+    --panel: #0b0f14;
+    --panel2: #0e1318;
+    --border: #172435;
+    --cyan: #00d4ff;
+    --cyan-dim: #009ec0;
+    --cyan-faint: rgba(0,212,255,0.07);
+    --green: #39ff8a;
+    --red: #ff3a5c;
+    --yellow: #ffd700;
+    --text: #b8ccd8;
+    --text-dim: #4a6a7a;
+    --text-bright: #e8f4ff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* scanlines */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 3px,
+      rgba(0,0,0,0.06) 3px,
+      rgba(0,0,0,0.06) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 24px 100px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    margin-bottom: 52px;
+    position: relative;
+  }
+
+  .header-tag {
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+  }
+
+  .title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.6rem, 4.5vw, 2.6rem);
+    font-weight: 900;
+    color: var(--cyan);
+    text-shadow: 0 0 24px rgba(0,212,255,0.55), 0 0 80px rgba(0,212,255,0.18);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    line-height: 1.1;
+  }
+
+  .title-sub {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    letter-spacing: 0.25em;
+    margin-top: 10px;
+  }
+
+  .header-line {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    margin-top: 24px;
+    opacity: 0.4;
+  }
+
+  /* ── STATS BAR ── */
+  .stats-bar {
+    display: flex;
+    gap: 0;
+    margin-bottom: 28px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .stat {
+    flex: 1;
+    padding: 12px 16px;
+    text-align: center;
+    border-right: 1px solid var(--border);
+    background: var(--panel);
+  }
+
+  .stat:last-child { border-right: none; }
+
+  .stat-label {
+    font-size: 0.58rem;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--cyan);
+  }
+
+  .stat-value.green { color: var(--green); }
+  .stat-value.red { color: var(--red); }
+
+  /* ── PROGRESS ── */
+  .progress-wrap {
+    margin-bottom: 32px;
+  }
+
+  .progress-track {
+    height: 4px;
+    background: #0d1a24;
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan-dim), var(--cyan));
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    box-shadow: 0 0 12px rgba(0,212,255,0.7);
+  }
+
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── QUESTION CARD ── */
+  .q-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 36px 40px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    animation: cardIn 0.25s ease;
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent 5%, var(--cyan) 50%, transparent 95%);
+    opacity: 0.7;
+  }
+
+  .q-card::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 60px; height: 60px;
+    border-top: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    border-radius: 0 6px 0 0;
+    pointer-events: none;
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .q-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.62rem;
+    color: var(--cyan);
+    letter-spacing: 0.25em;
+    background: var(--cyan-faint);
+    border: 1px solid rgba(0,212,255,0.2);
+    padding: 3px 10px;
+    border-radius: 2px;
+  }
+
+  .q-category {
+    font-size: 0.6rem;
+    letter-spacing: 0.18em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .q-text {
+    font-size: 1.02rem;
+    color: var(--text-bright);
+    line-height: 1.65;
+    margin-bottom: 28px;
+  }
+
+  /* ── OPTIONS ── */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 13px 18px;
+    border: 1px solid #172435;
+    border-radius: 4px;
+    cursor: pointer;
+    background: transparent;
+    transition: border-color 0.12s, background 0.12s, color 0.12s;
+    text-align: left;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.875rem;
+    color: var(--text);
+    width: 100%;
+    line-height: 1.5;
+  }
+
+  .opt:hover:not(:disabled) {
+    border-color: var(--cyan-dim);
+    background: var(--cyan-faint);
+    color: var(--text-bright);
+  }
+
+  .opt-letter {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.65rem;
+    color: var(--cyan-dim);
+    min-width: 20px;
+    padding-top: 2px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .opt.correct {
+    border-color: var(--green);
+    background: rgba(57,255,138,0.08);
+    color: var(--green);
+  }
+  .opt.correct .opt-letter { color: var(--green); }
+
+  .opt.wrong {
+    border-color: var(--red);
+    background: rgba(255,58,92,0.08);
+    color: var(--red);
+  }
+  .opt.wrong .opt-letter { color: var(--red); }
+
+  .opt.dim-out {
+    opacity: 0.35;
+  }
+
+  .opt:disabled { cursor: default; }
+
+  /* ── FEEDBACK ── */
+  .feedback {
+    margin-top: 18px;
+    padding: 12px 16px;
+    border-radius: 4px;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .feedback.show { display: block; }
+
+  .feedback.correct-fb {
+    background: rgba(57,255,138,0.07);
+    border-left: 3px solid var(--green);
+    color: var(--green);
+  }
+
+  .feedback.wrong-fb {
+    background: rgba(255,58,92,0.07);
+    border-left: 3px solid var(--red);
+    color: #ff8aa0;
+  }
+
+  .feedback .correct-answer {
+    color: var(--green);
+    font-weight: bold;
+  }
+
+  /* ── NAV ── */
+  .nav {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 28px;
+  }
+
+  .btn {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 13px 30px;
+    border-radius: 3px;
+    cursor: pointer;
+    border: 1px solid var(--cyan);
+    background: transparent;
+    color: var(--cyan);
+    transition: all 0.18s;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--cyan);
+    color: var(--bg);
+    box-shadow: 0 0 24px rgba(0,212,255,0.4);
+  }
+
+  .btn:disabled { opacity: 0.25; cursor: default; }
+
+  .btn-prev { border-color: var(--text-dim); color: var(--text-dim); }
+  .btn-prev:hover:not(:disabled) { background: var(--text-dim); color: var(--bg); box-shadow: none; }
+
+  .btn-finish { border-color: var(--yellow); color: var(--yellow); }
+  .btn-finish:hover:not(:disabled) { background: var(--yellow); color: var(--bg); box-shadow: 0 0 24px rgba(255,215,0,0.4); }
+
+  /* ── DOT NAVIGATOR ── */
+  .dot-nav-label {
+    text-align: center;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    margin-top: 36px;
+    margin-bottom: 10px;
+  }
+
+  .q-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    justify-content: center;
+  }
+
+  .dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 3px;
+    border: 1px solid #172435;
+    background: transparent;
+    cursor: pointer;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.55rem;
+    color: var(--text-dim);
+    transition: all 0.12s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .dot:hover { border-color: var(--cyan-dim); color: var(--cyan-dim); }
+  .dot.current { border-color: var(--cyan); color: var(--cyan); background: rgba(0,212,255,0.1); }
+  .dot.ok { background: rgba(57,255,138,0.15); border-color: var(--green); color: var(--green); }
+  .dot.bad { background: rgba(255,58,92,0.15); border-color: var(--red); color: var(--red); }
+
+  /* ── RESULTS ── */
+  .results {
+    display: none;
+    animation: fadeIn 0.5s ease;
+  }
+
+  .results.show { display: block; }
+
+  .results-header {
+    text-align: center;
+    padding: 48px 24px 36px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .results-header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  }
+
+  .results-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+  }
+
+  .results-pct {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(3rem, 8vw, 5rem);
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .results-fraction {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    letter-spacing: 0.12em;
+    margin-bottom: 20px;
+  }
+
+  .grade-badge {
+    display: inline-block;
+    padding: 8px 28px;
+    border-radius: 3px;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    margin-bottom: 8px;
+  }
+
+  .results-breakdown {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .breakdown-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 24px;
+  }
+
+  .breakdown-card h3 {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .breakdown-card h3.correct-h { color: var(--green); }
+  .breakdown-card h3.wrong-h { color: var(--red); }
+
+  .breakdown-item {
+    font-size: 0.77rem;
+    color: var(--text-dim);
+    padding: 8px 0;
+    border-bottom: 1px solid #0c1520;
+    line-height: 1.5;
+  }
+
+  .breakdown-item:last-child { border-bottom: none; }
+  .breakdown-item .q-ref { color: var(--cyan-dim); margin-right: 6px; font-size: 0.7rem; }
+  .breakdown-item .wrong-ans { color: var(--red); display: block; font-size: 0.72rem; margin-top: 2px; }
+  .breakdown-item .right-ans { color: var(--green); display: block; font-size: 0.72rem; margin-top: 2px; }
+
+  @media (max-width: 580px) {
+    .results-breakdown { grid-template-columns: 1fr; }
+    .q-card { padding: 24px 20px; }
+  }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="header-tag">[ NETWORK SECURITY CERTIFICATION PREP ]</div>
+    <div class="title">CYBERSEC<br>EXAM</div>
+    <div class="title-sub">25-QUESTION PRACTICE MODULE — ADVANCED</div>
+    <div class="header-line"></div>
+  </header>
+
+  <!-- EXAM PANEL -->
+  <div id="exam-panel">
+    <div class="stats-bar">
+      <div class="stat">
+        <div class="stat-label">QUESTION</div>
+        <div class="stat-value" id="stat-q">1 / 50</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">CORRECT</div>
+        <div class="stat-value green" id="stat-correct">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">WRONG</div>
+        <div class="stat-value red" id="stat-wrong">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">REMAINING</div>
+        <div class="stat-value" id="stat-remain">50</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-track">
+        <div class="progress-fill" id="prog" style="width:2%"></div>
+      </div>
+      <div class="progress-labels">
+        <span id="prog-label">0% COMPLETE</span>
+        <span id="prog-answered">0 ANSWERED</span>
+      </div>
+    </div>
+
+    <div class="q-card" id="q-card">
+      <div class="q-meta">
+        <div class="q-num" id="q-num">Q-01</div>
+        <div class="q-category" id="q-cat"></div>
+      </div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <div class="nav">
+      <button class="btn btn-prev" id="btn-prev" onclick="navigate(-1)" disabled>◀ PREV</button>
+      <button class="btn" id="btn-next" onclick="navigate(1)">NEXT ▶</button>
+      <button class="btn btn-finish" onclick="showResults()">FINISH EXAM</button>
+    </div>
+
+    <div class="dot-nav-label">QUESTION MAP — CLICK TO JUMP</div>
+    <div class="q-dots" id="q-dots"></div>
+  </div>
+
+  <!-- RESULTS PANEL -->
+  <div class="results" id="results">
+    <div class="results-header">
+      <div class="results-title">EXAM RESULTS — ASSESSMENT COMPLETE</div>
+      <div class="results-pct" id="r-pct"></div>
+      <div class="results-fraction" id="r-frac"></div>
+      <div id="r-badge"></div>
+    </div>
+
+    <div class="results-breakdown" id="r-breakdown"></div>
+
+    <div style="text-align:center;margin-top:12px">
+      <button class="btn" onclick="resetExam()">↺ &nbsp;RETAKE EXAM</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  QUESTION BANK — 50 questions
+//  Each: { q, category, opts: [{text, correct}] }
+//  Answers are SHUFFLED at runtime so position varies every load
+// ─────────────────────────────────────────────
+const BANK = [
+  // ── ORIGINAL 25 (rewritten with hard distractors) ──
+  {
+    q: "What distinguishes an APT (Advanced Persistent Threat) from a standard malware infection?",
+    cat: "THREAT ACTORS",
+    opts: [
+      { t: "APTs use zero-day exploits exclusively, while standard malware relies on social engineering", c: false },
+      { t: "APTs are long-term, stealthy campaigns by skilled actors targeting specific organizations", c: true },
+      { t: "APTs always originate from nation-state actors, while standard malware comes from criminals", c: false },
+      { t: "APTs target only government networks, while standard malware targets consumers", c: false },
+    ]
+  },
+  {
+    q: "A 'script kiddie' executes a known exploit against a web server. What is their key distinguishing characteristic?",
+    cat: "THREAT ACTORS",
+    opts: [
+      { t: "They operate within a coordinated threat group with defined objectives", c: false },
+      { t: "They possess deep knowledge of the underlying vulnerability they exploited", c: false },
+      { t: "They use pre-made tools or scripts without understanding the underlying mechanics", c: true },
+      { t: "They exclusively target high-value government infrastructure", c: false },
+    ]
+  },
+  {
+    q: "An attacker embeds a secret message inside a JPEG file without altering its visible appearance. What technique is this?",
+    cat: "CRYPTOGRAPHY",
+    opts: [
+      { t: "Symmetric encryption using the image as a key container", c: false },
+      { t: "Hashing the message and appending it to the file's EXIF metadata", c: false },
+      { t: "Steganography — hiding data within another file's non-critical bits", c: true },
+      { t: "Digital watermarking for DRM enforcement", c: false },
+    ]
+  },
+  {
+    q: "A birthday attack against a hash function exploits what mathematical property?",
+    cat: "CRYPTOGRAPHY",
+    opts: [
+      { t: "The avalanche effect, where small input changes cause large output changes", c: false },
+      { t: "The pigeonhole principle causing hash collisions with far fewer inputs than expected", c: true },
+      { t: "Weak key scheduling in block cipher implementations", c: false },
+      { t: "Length extension vulnerabilities in Merkle-Damgård constructions", c: false },
+    ]
+  },
+  {
+    q: "Which of the following is a symmetric encryption algorithm?",
+    cat: "CRYPTOGRAPHY",
+    opts: [
+      { t: "RSA-2048", c: false },
+      { t: "Elliptic Curve Diffie-Hellman (ECDH)", c: false },
+      { t: "AES-256", c: true },
+      { t: "DSA (Digital Signature Algorithm)", c: false },
+    ]
+  },
+  {
+    q: "Which algorithm is asymmetric and commonly used for key exchange and digital signatures?",
+    cat: "CRYPTOGRAPHY",
+    opts: [
+      { t: "3DES (Triple Data Encryption Standard)", c: false },
+      { t: "Blowfish", c: false },
+      { t: "ChaCha20", c: false },
+      { t: "RSA (Rivest-Shamir-Adleman)", c: true },
+    ]
+  },
+  {
+    q: "IPsec operates primarily at which OSI layer, and what is its main use case?",
+    cat: "NETWORK SECURITY",
+    opts: [
+      { t: "Layer 7 (Application) — encrypting web traffic via HTTPS", c: false },
+      { t: "Layer 3 (Network) — securing IP-level communication and VPN tunnels", c: true },
+      { t: "Layer 2 (Data Link) — securing Ethernet frames between switches", c: false },
+      { t: "Layer 4 (Transport) — encrypting TCP sessions end-to-end", c: false },
+    ]
+  },
+  {
+    q: "SNMP v1 and v2c transmit community strings in plaintext. What is SNMP primarily designed to do?",
+    cat: "NETWORK PROTOCOLS",
+    opts: [
+      { t: "Dynamically assign IP addresses to hosts on a network", c: false },
+      { t: "Resolve domain names to IP addresses for routing purposes", c: false },
+      { t: "Monitor, query, and manage network devices like routers and switches", c: true },
+      { t: "Establish encrypted tunnels between branch offices", c: false },
+    ]
+  },
+  {
+    q: "During an ARP poisoning attack, what specific action does the attacker perform?",
+    cat: "NETWORK ATTACKS",
+    opts: [
+      { t: "Flooding the switch's MAC address table to force it into hub mode", c: false },
+      { t: "Injecting forged DNS responses to redirect domain lookups", c: false },
+      { t: "Broadcasting gratuitous ARP replies that map a legitimate IP to the attacker's MAC address", c: true },
+      { t: "Exploiting ICMP redirect messages to alter routing tables", c: false },
+    ]
+  },
+  {
+    q: "Port security on a managed switch is BEST described as:",
+    cat: "NETWORK SECURITY",
+    opts: [
+      { t: "Blocking all traffic on unused switchports via ACLs", c: false },
+      { t: "Restricting which MAC addresses are permitted to communicate through a given port", c: true },
+      { t: "Encrypting frames between the switch and connected endpoints", c: false },
+      { t: "Monitoring port traffic with a SPAN session for IDS analysis", c: false },
+    ]
+  },
+  {
+    q: "An attacker sets up a rogue DHCP server. What is the most likely goal?",
+    cat: "NETWORK ATTACKS",
+    opts: [
+      { t: "To exhaust the legitimate DHCP server's lease pool via starvation", c: false },
+      { t: "To assign fake DNS and gateway addresses to redirect and intercept victim traffic", c: true },
+      { t: "To perform a CAM table overflow on the local switch", c: false },
+      { t: "To inject malicious OSPF routing updates into the network", c: false },
+    ]
+  },
+  {
+    q: "BGP hijacking is dangerous primarily because:",
+    cat: "NETWORK ATTACKS",
+    opts: [
+      { t: "It allows attackers to decrypt TLS sessions on the wire", c: false },
+      { t: "It exploits BGP's trust-based design to announce false IP prefix routes, redirecting global internet traffic", c: true },
+      { t: "It overwhelms routers with SYN packets causing a denial of service", c: false },
+      { t: "It allows VLAN traversal across provider edge routers", c: false },
+    ]
+  },
+  {
+    q: "What is the primary purpose of a VLAN in network design?",
+    cat: "NETWORK DESIGN",
+    opts: [
+      { t: "To encrypt traffic between hosts on the same physical switch", c: false },
+      { t: "To balance traffic loads across multiple uplinks using LACP", c: false },
+      { t: "To logically segment a physical network into isolated broadcast domains", c: true },
+      { t: "To provide redundant Layer 3 gateways via HSRP or VRRP", c: false },
+    ]
+  },
+  {
+    q: "In a switched network, which technique do attackers use to passively intercept traffic not destined for their host?",
+    cat: "NETWORK ATTACKS",
+    opts: [
+      { t: "DNS tunneling to exfiltrate captured packet data", c: false },
+      { t: "ARP poisoning or unauthorized SPAN port configuration to mirror traffic", c: true },
+      { t: "STP manipulation to become the root bridge and see all frames", c: false },
+      { t: "ICMP smurf amplification to receive broadcast responses", c: false },
+    ]
+  },
+  {
+    q: "A SPAN (port mirroring) session is configured on a switch. What does this do?",
+    cat: "NETWORK DESIGN",
+    opts: [
+      { t: "It creates an encrypted tunnel between two switch ports for secure monitoring", c: false },
+      { t: "It aggregates multiple physical ports into one logical interface for bandwidth", c: false },
+      { t: "It copies traffic from one or more source ports to a destination port for analysis", c: true },
+      { t: "It isolates a port into a private VLAN to prevent inter-host communication", c: false },
+    ]
+  },
+  {
+    q: "Phone phreakers in the 1970s used 'blue boxes' to manipulate telephone networks. What was the core vulnerability exploited?",
+    cat: "HISTORY",
+    opts: [
+      { t: "Unencrypted SS7 signaling between telephone switching offices", c: false },
+      { t: "In-band signaling where 2600Hz and multi-frequency tones controlled call routing", c: true },
+      { t: "Default credentials on PBX systems allowing remote administrative access", c: false },
+      { t: "Exploiting T1 trunk lines to inject forged caller-ID information", c: false },
+    ]
+  },
+  {
+    q: "What is the security purpose of deploying a honeypot?",
+    cat: "DEFENSIVE SECURITY",
+    opts: [
+      { t: "To serve as a high-availability backup for production systems during incidents", c: false },
+      { t: "To act as a decoy system that lures attackers and captures their TTPs", c: true },
+      { t: "To perform deep packet inspection and block malicious traffic inline", c: false },
+      { t: "To provide encrypted storage for sensitive credentials and certificates", c: false },
+    ]
+  },
+  {
+    q: "A DNS sinkhole is deployed in an enterprise network. How does it protect against malware?",
+    cat: "DEFENSIVE SECURITY",
+    opts: [
+      { t: "It caches DNS records locally to prevent poisoning via authoritative servers", c: false },
+      { t: "It resolves known malicious domains to a controlled IP, neutralizing C2 communication", c: true },
+      { t: "It enforces DNSSEC validation to reject unsigned DNS responses", c: false },
+      { t: "It rate-limits DNS queries per host to prevent DNS amplification attacks", c: false },
+    ]
+  },
+  {
+    q: "A forward proxy is deployed between corporate users and the internet. What does it primarily do?",
+    cat: "NETWORK DESIGN",
+    opts: [
+      { t: "It decrypts and re-encrypts TLS sessions to perform deep packet inspection", c: false },
+      { t: "It publishes internal services to external users while hiding backend server IPs", c: false },
+      { t: "It intermediates outbound client requests, enabling caching, filtering, and anonymization", c: true },
+      { t: "It load-balances incoming connections across multiple backend web servers", c: false },
+    ]
+  },
+  {
+    q: "The Double Ratchet Algorithm is used in Signal and similar apps. What security property does it provide?",
+    cat: "CRYPTOGRAPHY",
+    opts: [
+      { t: "Perfect forward secrecy AND break-in recovery via continuously ratcheted session keys", c: true },
+      { t: "Zero-knowledge proofs for anonymous authentication without revealing identity", c: false },
+      { t: "End-to-end encryption using the recipient's long-term public key for each message", c: false },
+      { t: "Quantum-resistant key encapsulation based on lattice problems", c: false },
+    ]
+  },
+  {
+    q: "A PLC (Programmable Logic Controller) is targeted by an attacker. What kind of environment is most at risk?",
+    cat: "ICS/OT SECURITY",
+    opts: [
+      { t: "Enterprise Active Directory environments managing user authentication", c: false },
+      { t: "Industrial control systems (ICS) managing physical processes like power grids or manufacturing", c: true },
+      { t: "Containerized microservice environments running in Kubernetes clusters", c: false },
+      { t: "Hypervisor platforms managing virtual machine workloads in data centers", c: false },
+    ]
+  },
+  {
+    q: "Active Directory Kerberoasting attacks target which component of AD?",
+    cat: "IDENTITY & ACCESS",
+    opts: [
+      { t: "LDAP bind credentials stored in Group Policy Preference files", c: false },
+      { t: "Service account TGS tickets that can be requested by any domain user and cracked offline", c: true },
+      { t: "NTLM hashes captured during NTLMv2 relay attacks on domain controllers", c: false },
+      { t: "AdminSDHolder ACL propagation that grants implicit admin rights to nested groups", c: false },
+    ]
+  },
+  {
+    q: "Which combination BEST defends against ARP poisoning at the network layer?",
+    cat: "DEFENSIVE SECURITY",
+    opts: [
+      { t: "802.1X port authentication with EAP-TLS certificates", c: false },
+      { t: "Private VLANs isolating all hosts into individual isolated ports", c: false },
+      { t: "Dynamic ARP Inspection (DAI) combined with DHCP snooping binding tables", c: true },
+      { t: "Deploying a stateful firewall between all subnets to inspect ARP traffic", c: false },
+    ]
+  },
+  {
+    q: "DHCP snooping is effective against rogue DHCP servers because it:",
+    cat: "DEFENSIVE SECURITY",
+    opts: [
+      { t: "Encrypts DHCP traffic between clients and the legitimate server", c: false },
+      { t: "Designates trusted and untrusted ports, dropping DHCP offers from untrusted interfaces", c: true },
+      { t: "Validates DHCP responses against DNSSEC records before forwarding them", c: false },
+      { t: "Rate-limits DHCP discovery packets to prevent starvation attacks", c: false },
+    ]
+  },
+  {
+    q: "Zero Trust architecture differs from traditional perimeter security by:",
+    cat: "SECURITY MODELS",
+    opts: [
+      { t: "Eliminating firewalls entirely in favor of application-layer encryption only", c: false },
+      { t: "Assuming breach and continuously verifying every user, device, and connection regardless of location", c: true },
+      { t: "Placing all servers in a DMZ and requiring VPN for all internal access", c: false },
+      { t: "Using micro-segmentation only on external-facing services while trusting internal traffic", c: false },
+    ]
+  },
+
+];
+
+const LETTERS = ['A','B','C','D'];
+let questions = [];
+let current = 0;
+let userAnswers = [];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildQuestions() {
+  // Shuffle the bank order and shuffle each question's options
+  questions = shuffle(BANK).map(q => {
+    const shuffled = shuffle(q.opts);
+    const ansIdx = shuffled.findIndex(o => o.c);
+    return { q: q.q, cat: q.cat, opts: shuffled.map(o => o.t), ans: ansIdx };
+  });
+  userAnswers = new Array(questions.length).fill(null);
+}
+
+function buildDots() {
+  const wrap = document.getElementById('q-dots');
+  wrap.innerHTML = '';
+  questions.forEach((_, i) => {
+    const d = document.createElement('button');
+    d.className = 'dot';
+    d.textContent = i + 1;
+    d.onclick = () => goTo(i);
+    d.id = `dot-${i}`;
+    wrap.appendChild(d);
+  });
+}
+
+function updateStats() {
+  const answered = userAnswers.filter(a => a !== null).length;
+  const correct = userAnswers.filter((a, i) => a !== null && a === questions[i].ans).length;
+  const wrong = answered - correct;
+  const remain = questions.length - answered;
+  const pct = Math.round((answered / questions.length) * 100);
+
+  document.getElementById('stat-q').textContent = `${current + 1} / ${questions.length}`;
+  document.getElementById('stat-correct').textContent = correct;
+  document.getElementById('stat-wrong').textContent = wrong;
+  document.getElementById('stat-remain').textContent = remain;
+  document.getElementById('prog').style.width = `${Math.max(2, pct)}%`;
+  document.getElementById('prog-label').textContent = `${pct}% COMPLETE`;
+  document.getElementById('prog-answered').textContent = `${answered} ANSWERED`;
+}
+
+function updateDots() {
+  questions.forEach((q, i) => {
+    const d = document.getElementById(`dot-${i}`);
+    if (!d) return;
+    d.className = 'dot';
+    if (i === current) d.classList.add('current');
+    if (userAnswers[i] !== null) {
+      d.classList.add(userAnswers[i] === q.ans ? 'ok' : 'bad');
+    }
+  });
+}
+
+function render() {
+  const q = questions[current];
+  // Re-animate card
+  const card = document.getElementById('q-card');
+  card.style.animation = 'none';
+  card.offsetHeight; // reflow
+  card.style.animation = '';
+
+  document.getElementById('q-num').textContent = `Q-${String(current + 1).padStart(2, '0')}`;
+  document.getElementById('q-cat').textContent = q.cat;
+  document.getElementById('q-text').textContent = q.q;
+
+  const optsEl = document.getElementById('options');
+  optsEl.innerHTML = '';
+  const answered = userAnswers[current] !== null;
+
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = `<span class="opt-letter">${LETTERS[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i);
+    btn.disabled = answered;
+
+    if (answered) {
+      if (i === q.ans) btn.classList.add('correct');
+      else if (i === userAnswers[current]) btn.classList.add('wrong');
+      else btn.classList.add('dim-out');
+    }
+    optsEl.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback');
+  if (answered) {
+    const isCorrect = userAnswers[current] === q.ans;
+    fb.className = `feedback show ${isCorrect ? 'correct-fb' : 'wrong-fb'}`;
+    if (isCorrect) {
+      fb.innerHTML = `✓ &nbsp;CORRECT`;
+    } else {
+      fb.innerHTML = `✗ &nbsp;INCORRECT &nbsp;— &nbsp;<span class="correct-answer">Correct: ${LETTERS[q.ans]}. ${q.opts[q.ans]}</span>`;
+    }
+  } else {
+    fb.className = 'feedback';
+  }
+
+  document.getElementById('btn-prev').disabled = current === 0;
+  document.getElementById('btn-next').textContent = current === questions.length - 1 ? 'FINISH ▶' : 'NEXT ▶';
+
+  updateStats();
+  updateDots();
+}
+
+function selectAnswer(i) {
+  if (userAnswers[current] !== null) return;
+  userAnswers[current] = i;
+  render();
+}
+
+function navigate(dir) {
+  if (dir === 1 && current === questions.length - 1) { showResults(); return; }
+  goTo(current + dir);
+}
+
+function goTo(i) {
+  current = Math.max(0, Math.min(questions.length - 1, i));
+  render();
+}
+
+function showResults() {
+  document.getElementById('exam-panel').style.display = 'none';
+  const res = document.getElementById('results');
+  res.classList.add('show');
+
+  const answered = userAnswers.filter(a => a !== null).length;
+  const correct = userAnswers.filter((a, i) => a !== null && a === questions[i].ans).length;
+  const pct = Math.round((correct / questions.length) * 100);
+
+  let grade, color;
+  if (pct >= 90)      { grade = 'ELITE OPERATOR';   color = '#00ff88'; }
+  else if (pct >= 80) { grade = 'PROFICIENT';        color = '#39ff8a'; }
+  else if (pct >= 70) { grade = 'COMPETENT';         color = '#ffd700'; }
+  else if (pct >= 60) { grade = 'DEVELOPING';        color = '#ff9f43'; }
+  else                { grade = 'NEEDS TRAINING';    color = '#ff3a5c'; }
+
+  document.getElementById('r-pct').textContent = `${pct}%`;
+  document.getElementById('r-pct').style.color = color;
+  document.getElementById('r-pct').style.textShadow = `0 0 40px ${color}88`;
+  document.getElementById('r-frac').textContent = `${correct} OF ${questions.length} CORRECT  •  ${answered} ANSWERED`;
+  document.getElementById('r-badge').innerHTML = `<div class="grade-badge" style="border:1px solid ${color};color:${color};background:${color}18">${grade}</div>`;
+
+  // Build breakdown
+  const correctItems = [];
+  const wrongItems = [];
+  questions.forEach((q, i) => {
+    const ua = userAnswers[i];
+    if (ua === null) {
+      wrongItems.push(`<div class="breakdown-item"><span class="q-ref">Q${i+1}</span>${q.q.slice(0,60)}...<span class="wrong-ans">⚬ SKIPPED</span><span class="right-ans">✓ ${LETTERS[q.ans]}. ${q.opts[q.ans]}</span></div>`);
+    } else if (ua === q.ans) {
+      correctItems.push(`<div class="breakdown-item"><span class="q-ref">Q${i+1}</span>${q.q.slice(0,60)}...<span class="right-ans">✓ ${LETTERS[q.ans]}. ${q.opts[q.ans]}</span></div>`);
+    } else {
+      wrongItems.push(`<div class="breakdown-item"><span class="q-ref">Q${i+1}</span>${q.q.slice(0,60)}...<span class="wrong-ans">✗ ${LETTERS[ua]}. ${q.opts[ua]}</span><span class="right-ans">✓ ${LETTERS[q.ans]}. ${q.opts[q.ans]}</span></div>`);
+    }
+  });
+
+  document.getElementById('r-breakdown').innerHTML = `
+    <div class="breakdown-card">
+      <h3 class="correct-h">✓ CORRECT (${correctItems.length})</h3>
+      ${correctItems.length ? correctItems.join('') : '<div class="breakdown-item" style="color:#4a6a7a">None answered correctly</div>'}
+    </div>
+    <div class="breakdown-card">
+      <h3 class="wrong-h">✗ MISSED / SKIPPED (${wrongItems.length})</h3>
+      ${wrongItems.length ? wrongItems.join('') : '<div class="breakdown-item" style="color:#39ff8a">PERFECT SCORE — ZERO MISSED</div>'}
+    </div>
+  `;
+}
+
+function resetExam() {
+  buildQuestions();
+  buildDots();
+  current = 0;
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('exam-panel').style.display = 'block';
+  render();
+}
+
+// Init
+buildQuestions();
+buildDots();
+render();
+</script>
+</body>
+</html>
